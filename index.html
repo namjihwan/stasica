@@ -5,14 +5,13 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>판문점 견학 안내</title>
     <script src="https://cdn.tailwindcss.com"></script>
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <!-- Chosen Palette: Warm Neutral Harmony -->
+    <!-- Chosen Palette: Deep Slate & Warm Neutral (DMZ-inspired charcoal/navy header, warm off-white body, red alert accent, indigo interactive accent) -->
     <!-- Application Structure Plan: The application uses a top-down, "inverted pyramid" structure. It starts with the most critical information: the current tour status, presented in a highly visible banner. This immediately answers the user's primary question. Following this is an interactive timeline to provide historical context for the suspension. The bulk of the detailed (but currently invalid) information is organized into collapsible accordion sections (FAQs). This prevents information overload and allows users to explore rules and regulations at their own pace. The design concludes with a clear call-to-action, directing users to the only reliable official sources. This structure prioritizes immediate clarity, contextual understanding, and user-controlled exploration, which is more effective for this topic than a dashboard or a structure that mirrors the original document. -->
-    <!-- Visualization & Content Choices: 
-        - Report Info: Current tour status is suspended. -> Goal: Inform Immediately. -> Viz/Presentation: High-contrast, colored banner with large text. -> Interaction: None. -> Justification: Maximum clarity for the most vital piece of information. -> Method: HTML/Tailwind.
-        - Report Info: Series of events (suspension, partial resumptions, re-suspensions). -> Goal: Show Change Over Time. -> Viz/Presentation: Interactive horizontal timeline. -> Interaction: Clicking a date reveals detailed information in a separate panel. -> Justification: Visually communicates the fluid and unstable nature of the tour status more effectively than a list. -> Method: HTML/Tailwind for layout, Vanilla JS for interaction.
-        - Report Info: Detailed rules (Eligibility, application, prohibited items). -> Goal: Organize for Future Reference. -> Viz/Presentation: Collapsible accordion/FAQ sections. -> Interaction: Clicking a header expands/collapses the content. -> Justification: Organizes dense, non-urgent information cleanly, preventing the page from being overwhelmingly long and allowing users to pull information as needed. -> Method: HTML/Tailwind, Vanilla JS for toggle functionality.
-        - Report Info: Prohibited/Required items and behaviors. -> Goal: Inform Clearly. -> Viz/Presentation: Two-column "Do's & Don'ts" list with Unicode icons. -> Interaction: None. -> Justification: Icons and clear separation make the rules highly scannable and easier to remember than a simple text block. -> Method: HTML/Tailwind with Unicode characters.
+    <!-- Visualization & Content Choices:
+        - Report Info: Current tour status is suspended. -> Goal: Inform Immediately. -> Viz/Presentation: High-contrast, colored banner with large text and icon. -> Interaction: None. -> Justification: Maximum clarity for the most vital piece of information. -> Method: HTML/Tailwind.
+        - Report Info: Series of events (suspension, partial resumptions, re-suspensions). -> Goal: Show Change Over Time. -> Viz/Presentation: Interactive step-indicator timeline with connecting line. -> Interaction: Clicking a step reveals detailed information in a separate panel. -> Justification: Visually communicates the fluid and unstable nature of the tour status more effectively than a list. -> Method: HTML/Tailwind for layout, Vanilla JS for interaction.
+        - Report Info: Detailed rules (Eligibility, application, prohibited items). -> Goal: Organize for Future Reference. -> Viz/Presentation: Collapsible accordion/FAQ sections with icons. -> Interaction: Clicking a header expands/collapses the content. -> Justification: Organizes dense, non-urgent information cleanly, preventing the page from being overwhelmingly long and allowing users to pull information as needed. -> Method: HTML/Tailwind, Vanilla JS for toggle functionality.
+        - Report Info: Prohibited/Required items and behaviors. -> Goal: Inform Clearly. -> Viz/Presentation: Two-column "Do's & Don'ts" icon-card grid. -> Interaction: None. -> Justification: Icons and clear separation make the rules highly scannable and easier to remember than a simple text block. -> Method: HTML/Tailwind with Unicode characters.
         - CONFIRMATION: NO SVG graphics used. NO Mermaid JS used.
     -->
     <style>
@@ -20,87 +19,129 @@
             font-family: 'Inter', 'Noto Sans KR', sans-serif;
         }
         .timeline-item-content {
-            transition: all 0.3s ease-in-out;
+            transition: opacity 0.25s ease-in-out;
         }
         .accordion-content {
             max-height: 0;
             overflow: hidden;
-            transition: max-height 0.3s ease-in-out;
+            transition: max-height 0.35s ease-in-out;
         }
         .accordion-button.active + .accordion-content {
             max-height: 1000px;
         }
-        .accordion-button .icon-plus, .accordion-button.active .icon-minus {
-            display: inline-block;
+        .accordion-chevron {
+            transition: transform 0.3s ease-in-out;
         }
-        .accordion-button .icon-minus, .accordion-button.active .icon-plus {
-            display: none;
+        .accordion-button.active .accordion-chevron {
+            transform: rotate(180deg);
         }
-        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&family=Noto+Sans+KR:wght@400;500;700&display=swap');
+        .step-dot {
+            transition: background-color 0.25s ease-in-out, color 0.25s ease-in-out, border-color 0.25s ease-in-out;
+        }
+        .step-label {
+            transition: color 0.25s ease-in-out;
+        }
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+KR:wght@400;500;700;800&display=swap');
     </style>
 </head>
-<body class="bg-[#F8F7F4] text-[#333333]">
+<body class="bg-[#F7F5F1] text-[#2b2b2b]">
 
-    <div class="container mx-auto max-w-5xl p-4 sm:p-6 md:p-8">
-        
-        <header class="text-center mb-8 md:mb-12">
-            <h1 class="text-3xl md:text-4xl font-bold text-[#2c3e50] mb-2">판문점 견학 안내</h1>
-            <p class="text-md md:text-lg text-gray-600">가장 최신 정보를 바탕으로 한 판문점 견학 현황입니다.</p>
-        </header>
+    <header class="relative overflow-hidden bg-gradient-to-br from-[#1c2b38] via-[#16232e] to-[#0d1720] text-white">
+        <div class="absolute inset-0 opacity-[0.06] bg-[radial-gradient(circle_at_20%_20%,#ffffff_0,transparent_45%),radial-gradient(circle_at_80%_60%,#ffffff_0,transparent_40%)]"></div>
+        <div class="relative container mx-auto max-w-5xl px-4 sm:px-6 md:px-8 py-14 md:py-20 text-center">
+            <span class="inline-flex items-center gap-2 rounded-full bg-white/10 border border-white/15 px-4 py-1.5 text-xs md:text-sm font-medium tracking-wide text-slate-200 mb-5">
+                DMZ · 공동경비구역(JSA)
+            </span>
+            <h1 class="text-3xl md:text-5xl font-extrabold tracking-tight mb-3">판문점 견학 안내</h1>
+            <p class="text-sm md:text-lg text-slate-300 max-w-2xl mx-auto">가장 최신 정보를 바탕으로 한 판문점 견학 현황입니다.</p>
+            <nav class="mt-8 flex flex-wrap justify-center gap-2 md:gap-3">
+                <a href="#status" class="text-xs md:text-sm font-semibold px-3.5 py-2 rounded-full bg-white/5 hover:bg-white/15 border border-white/10 transition">현황</a>
+                <a href="#timeline-section" class="text-xs md:text-sm font-semibold px-3.5 py-2 rounded-full bg-white/5 hover:bg-white/15 border border-white/10 transition">경과</a>
+                <a href="#faq" class="text-xs md:text-sm font-semibold px-3.5 py-2 rounded-full bg-white/5 hover:bg-white/15 border border-white/10 transition">예상 규정</a>
+                <a href="#ai-qa-section" class="text-xs md:text-sm font-semibold px-3.5 py-2 rounded-full bg-white/5 hover:bg-white/15 border border-white/10 transition">AI 질문</a>
+                <a href="#contact" class="text-xs md:text-sm font-semibold px-3.5 py-2 rounded-full bg-white/5 hover:bg-white/15 border border-white/10 transition">문의</a>
+            </nav>
+        </div>
+    </header>
 
-        <section id="status" class="mb-8 md:mb-12">
-            <div class="bg-red-700 text-white rounded-lg p-6 text-center shadow-lg">
-                <h2 class="text-2xl md:text-3xl font-bold mb-2">일반 견학 잠정 중단</h2>
-                <p class="text-base md:text-lg">2023년 7월 18일 미군 병사 월북 사건 이후, 방문객의 안전을 고려하여 판문점 일반 견학이 무기한 중단되었습니다. 재개 시 별도 공지 예정입니다.</p>
+    <div class="container mx-auto max-w-5xl px-4 sm:px-6 md:px-8 -mt-8 md:-mt-10 pb-16 md:pb-20">
+
+        <section id="status" class="mb-12 md:mb-16 scroll-mt-6">
+            <div class="flex items-start gap-4 md:gap-5 bg-gradient-to-r from-red-700 to-red-600 text-white rounded-2xl p-6 md:p-8 shadow-xl shadow-red-900/20 ring-1 ring-red-800/40">
+                <div class="shrink-0 w-11 h-11 md:w-12 md:h-12 rounded-full bg-white/15 flex items-center justify-center text-2xl">⚠️</div>
+                <div>
+                    <h2 class="text-xl md:text-3xl font-bold mb-2">일반 견학 잠정 중단</h2>
+                    <p class="text-sm md:text-lg text-red-50/95 leading-relaxed">2023년 7월 18일 미군 병사 월북 사건 이후, 방문객의 안전을 고려하여 판문점 일반 견학이 무기한 중단되었습니다. 재개 시 별도 공지 예정입니다.</p>
+                </div>
             </div>
         </section>
 
-        <section id="timeline-section" class="mb-8 md:mb-12">
-            <h2 class="text-2xl font-bold text-center mb-6 text-[#2c3e50]">견학 중단 이후 주요 경과</h2>
-             <div class="w-full max-w-3xl mx-auto">
-                <div id="timeline-buttons" class="grid grid-cols-2 md:grid-cols-5 gap-2 mb-4">
-                    <button data-target="event-1" class="timeline-btn text-sm p-2 rounded-lg bg-white shadow-md border border-gray-200 hover:bg-blue-100 focus:bg-blue-600 focus:text-white transition">2023년 7월</button>
-                    <button data-target="event-2" class="timeline-btn text-sm p-2 rounded-lg bg-white shadow-md border border-gray-200 hover:bg-blue-100 focus:bg-blue-600 focus:text-white transition">2023년 11월 (상)</button>
-                    <button data-target="event-3" class="timeline-btn text-sm p-2 rounded-lg bg-white shadow-md border border-gray-200 hover:bg-blue-100 focus:bg-blue-600 focus:text-white transition">2023년 11월 (하)</button>
-                    <button data-target="event-4" class="timeline-btn text-sm p-2 rounded-lg bg-white shadow-md border border-gray-200 hover:bg-blue-100 focus:bg-blue-600 focus:text-white transition">2025년 5월</button>
-                    <button data-target="event-5" class="timeline-btn text-sm p-2 rounded-lg bg-white shadow-md border border-gray-200 hover:bg-blue-100 focus:bg-blue-600 focus:text-white transition">현재</button>
+        <section id="timeline-section" class="mb-12 md:mb-16 scroll-mt-6">
+            <div class="text-center mb-8">
+                <h2 class="text-2xl md:text-3xl font-bold text-[#1c2b38] mb-2">견학 중단 이후 주요 경과</h2>
+                <p class="text-sm md:text-base text-gray-500">각 시점을 눌러 자세한 내용을 확인하세요.</p>
+            </div>
+            <div class="w-full max-w-3xl mx-auto">
+                <div id="timeline-buttons" class="grid grid-cols-2 md:grid-cols-5 gap-2 md:gap-3 mb-6">
+                    <button data-target="event-1" class="timeline-btn group flex flex-col items-center gap-2 p-3 rounded-xl bg-white shadow-sm border border-gray-200 hover:border-indigo-300 hover:shadow-md transition">
+                        <span class="step-dot w-8 h-8 rounded-full border-2 border-gray-300 text-gray-500 flex items-center justify-center text-xs font-bold">1</span>
+                        <span class="step-label text-xs md:text-sm font-medium text-gray-600 text-center">2023년 7월</span>
+                    </button>
+                    <button data-target="event-2" class="timeline-btn group flex flex-col items-center gap-2 p-3 rounded-xl bg-white shadow-sm border border-gray-200 hover:border-indigo-300 hover:shadow-md transition">
+                        <span class="step-dot w-8 h-8 rounded-full border-2 border-gray-300 text-gray-500 flex items-center justify-center text-xs font-bold">2</span>
+                        <span class="step-label text-xs md:text-sm font-medium text-gray-600 text-center">2023년 11월 (상)</span>
+                    </button>
+                    <button data-target="event-3" class="timeline-btn group flex flex-col items-center gap-2 p-3 rounded-xl bg-white shadow-sm border border-gray-200 hover:border-indigo-300 hover:shadow-md transition">
+                        <span class="step-dot w-8 h-8 rounded-full border-2 border-gray-300 text-gray-500 flex items-center justify-center text-xs font-bold">3</span>
+                        <span class="step-label text-xs md:text-sm font-medium text-gray-600 text-center">2023년 11월 (하)</span>
+                    </button>
+                    <button data-target="event-4" class="timeline-btn group flex flex-col items-center gap-2 p-3 rounded-xl bg-white shadow-sm border border-gray-200 hover:border-indigo-300 hover:shadow-md transition">
+                        <span class="step-dot w-8 h-8 rounded-full border-2 border-gray-300 text-gray-500 flex items-center justify-center text-xs font-bold">4</span>
+                        <span class="step-label text-xs md:text-sm font-medium text-gray-600 text-center">2025년 5월</span>
+                    </button>
+                    <button data-target="event-5" class="timeline-btn group flex flex-col items-center gap-2 p-3 rounded-xl bg-white shadow-sm border border-gray-200 hover:border-indigo-300 hover:shadow-md transition">
+                        <span class="step-dot w-8 h-8 rounded-full border-2 border-gray-300 text-gray-500 flex items-center justify-center text-xs font-bold">5</span>
+                        <span class="step-label text-xs md:text-sm font-medium text-gray-600 text-center">현재</span>
+                    </button>
                 </div>
-                <div id="timeline-content-area" class="bg-white p-6 rounded-lg shadow-lg min-h-[150px] border border-gray-200">
+                <div id="timeline-content-area" class="bg-white p-6 md:p-8 rounded-2xl shadow-md min-h-[150px] border border-gray-200">
                     <div id="event-1" class="timeline-item-content hidden">
-                        <h3 class="font-bold text-lg text-blue-800 mb-2">견학 전면 중단</h3>
-                        <p class="text-gray-700">2023년 7월 18일, 주한미군 병사가 판문점 공동경비구역(JSA)을 통해 월북하는 사건이 발생했습니다. 이 사건으로 인해 방문객 안전 확보를 위해 모든 판문점 견학이 즉시 중단되었습니다.</p>
+                        <h3 class="font-bold text-lg text-indigo-700 mb-2">견학 전면 중단</h3>
+                        <p class="text-gray-700 leading-relaxed">2023년 7월 18일, 주한미군 병사가 판문점 공동경비구역(JSA)을 통해 월북하는 사건이 발생했습니다. 이 사건으로 인해 방문객 안전 확보를 위해 모든 판문점 견학이 즉시 중단되었습니다.</p>
                     </div>
                     <div id="event-2" class="timeline-item-content hidden">
-                        <h3 class="font-bold text-lg text-blue-800 mb-2">특별견학 잠정 재개</h3>
-                        <p class="text-gray-700">2023년 11월 22일, 정부 관련 인력 등 '정책 고객'을 대상으로 하는 특별견학이 제한적으로 재개되었습니다. 이는 일반인에게는 해당되지 않는 프로그램이었습니다.</p>
+                        <h3 class="font-bold text-lg text-indigo-700 mb-2">특별견학 잠정 재개</h3>
+                        <p class="text-gray-700 leading-relaxed">2023년 11월 22일, 정부 관련 인력 등 '정책 고객'을 대상으로 하는 특별견학이 제한적으로 재개되었습니다. 이는 일반인에게는 해당되지 않는 프로그램이었습니다.</p>
                     </div>
                      <div id="event-3" class="timeline-item-content hidden">
-                        <h3 class="font-bold text-lg text-blue-800 mb-2">특별견학 재중단</h3>
-                        <p class="text-gray-700">2023년 11월 30일, 9.19 군사합의 일부 효력 정지에 대한 북한의 반발로 JSA 내 군사적 긴장이 고조되자, 불과 8일 만에 특별견학이 다시 중단되었습니다.</p>
+                        <h3 class="font-bold text-lg text-indigo-700 mb-2">특별견학 재중단</h3>
+                        <p class="text-gray-700 leading-relaxed">2023년 11월 30일, 9.19 군사합의 일부 효력 정지에 대한 북한의 반발로 JSA 내 군사적 긴장이 고조되자, 불과 8일 만에 특별견학이 다시 중단되었습니다.</p>
                     </div>
                     <div id="event-4" class="timeline-item-content hidden">
-                        <h3 class="font-bold text-lg text-blue-800 mb-2">특별견학 부분 재개</h3>
-                        <p class="text-gray-700">2025년 5월, 약 1년 6개월 만에 통일부 주관의 '정책 고객' 대상 특별견학이 다시 부분적으로 재개되었습니다. 이 역시 일반인 견학과는 무관합니다.</p>
+                        <h3 class="font-bold text-lg text-indigo-700 mb-2">특별견학 부분 재개</h3>
+                        <p class="text-gray-700 leading-relaxed">2025년 5월, 약 1년 6개월 만에 통일부 주관의 '정책 고객' 대상 특별견학이 다시 부분적으로 재개되었습니다. 이 역시 일반인 견학과는 무관합니다.</p>
                     </div>
                     <div id="event-5" class="timeline-item-content">
-                        <h3 class="font-bold text-lg text-blue-800 mb-2">일반견학 중단 유지</h3>
-                        <p class="text-gray-700">현재 일반 대중을 위한 판문점 견학은 여전히 중단된 상태입니다. 재개 일정은 미정이며, 모든 정보는 공식 채널을 통해 공지될 예정입니다. 이 페이지의 아래 정보들은 견학 재개 시 참고용으로 활용하시기 바랍니다.</p>
+                        <h3 class="font-bold text-lg text-indigo-700 mb-2">일반견학 중단 유지</h3>
+                        <p class="text-gray-700 leading-relaxed">현재 일반 대중을 위한 판문점 견학은 여전히 중단된 상태입니다. 재개 일정은 미정이며, 모든 정보는 공식 채널을 통해 공지될 예정입니다. 이 페이지의 아래 정보들은 견학 재개 시 참고용으로 활용하시기 바랍니다.</p>
                     </div>
                 </div>
             </div>
         </section>
 
-        <section id="faq" class="mb-8 md:mb-12">
-            <h2 class="text-2xl font-bold text-center mb-6 text-[#2c3e50]">참고: 견학 재개 시 예상 규정</h2>
-            <p class="text-center text-gray-600 mb-6 max-w-2xl mx-auto">아래 내용은 과거 규정을 바탕으로 한 정보이며, 실제 견학이 재개될 경우 변경될 수 있습니다. 반드시 공식 발표를 확인하시기 바랍니다.</p>
-            
-            <div class="space-y-4 max-w-3xl mx-auto">
-                <div class="bg-white rounded-lg shadow-md border border-gray-200">
-                    <button class="accordion-button w-full flex justify-between items-center text-left p-4 font-semibold text-lg text-gray-800 hover:bg-gray-50 transition">
-                        <span>신청 대상</span>
-                        <span class="text-blue-600"><span class="icon-plus">＋</span><span class="icon-minus">－</span></span>
+        <section id="faq" class="mb-12 md:mb-16 scroll-mt-6">
+            <div class="text-center mb-8">
+                <h2 class="text-2xl md:text-3xl font-bold text-[#1c2b38] mb-2">참고: 견학 재개 시 예상 규정</h2>
+                <p class="text-sm md:text-base text-gray-500 max-w-2xl mx-auto">아래 내용은 과거 규정을 바탕으로 한 정보이며, 실제 견학이 재개될 경우 변경될 수 있습니다. 반드시 공식 발표를 확인하시기 바랍니다.</p>
+            </div>
+
+            <div class="space-y-3 md:space-y-4 max-w-3xl mx-auto">
+                <div class="bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden">
+                    <button class="accordion-button w-full flex justify-between items-center gap-3 text-left p-4 md:p-5 font-semibold text-base md:text-lg text-gray-800 hover:bg-gray-50 transition">
+                        <span class="flex items-center gap-3"><span class="text-xl">👤</span>신청 대상</span>
+                        <span class="accordion-chevron text-indigo-600 text-lg">▾</span>
                     </button>
-                    <div class="accordion-content px-4 pb-4 text-gray-700">
+                    <div class="accordion-content px-4 md:px-5 pb-4 md:pb-5 text-gray-700">
                         <ul class="list-disc list-inside space-y-2">
                             <li>만 8세 이상의 대한민국 국민만 신청 가능합니다. (개인별 5명까지)</li>
                             <li>개인별 견학 횟수는 해당 연도 1회로 제한됩니다.</li>
@@ -108,13 +149,13 @@
                         </ul>
                     </div>
                 </div>
-                
-                <div class="bg-white rounded-lg shadow-md border border-gray-200">
-                    <button class="accordion-button w-full flex justify-between items-center text-left p-4 font-semibold text-lg text-gray-800 hover:bg-gray-50 transition">
-                        <span>운영 및 신청 일정</span>
-                        <span class="text-blue-600"><span class="icon-plus">＋</span><span class="icon-minus">－</span></span>
+
+                <div class="bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden">
+                    <button class="accordion-button w-full flex justify-between items-center gap-3 text-left p-4 md:p-5 font-semibold text-base md:text-lg text-gray-800 hover:bg-gray-50 transition">
+                        <span class="flex items-center gap-3"><span class="text-xl">📅</span>운영 및 신청 일정</span>
+                        <span class="accordion-chevron text-indigo-600 text-lg">▾</span>
                     </button>
-                    <div class="accordion-content px-4 pb-4 text-gray-700">
+                    <div class="accordion-content px-4 md:px-5 pb-4 md:pb-5 text-gray-700">
                         <ul class="list-disc list-inside space-y-2">
                             <li><b>운영일:</b> 매주 화, 수, 금, 토요일 (과거 기준)</li>
                             <li><b>신청 개시:</b> 견학 희망일 기준 전월 1일 오전 10시</li>
@@ -124,31 +165,31 @@
                         </ul>
                     </div>
                 </div>
-                
-                <div class="bg-white rounded-lg shadow-md border border-gray-200">
-                    <button class="accordion-button w-full flex justify-between items-center text-left p-4 font-semibold text-lg text-gray-800 hover:bg-gray-50 transition">
-                        <span>견학 시 유의사항</span>
-                        <span class="text-blue-600"><span class="icon-plus">＋</span><span class="icon-minus">－</span></span>
+
+                <div class="bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden">
+                    <button class="accordion-button w-full flex justify-between items-center gap-3 text-left p-4 md:p-5 font-semibold text-base md:text-lg text-gray-800 hover:bg-gray-50 transition">
+                        <span class="flex items-center gap-3"><span class="text-xl">⚠️</span>견학 시 유의사항</span>
+                        <span class="accordion-chevron text-indigo-600 text-lg">▾</span>
                     </button>
-                    <div class="accordion-content px-4 pb-4 text-gray-700">
-                         <div class="grid md:grid-cols-2 gap-6">
-                             <div>
-                                <h4 class="font-bold mb-2 text-green-700">✔️ 필수 및 허용 사항</h4>
-                                <ul class="list-inside space-y-2">
-                                    <li>👤 신분증 반드시 지참 (주민등록증, 운전면허증, 여권 등)</li>
-                                    <li>⏰ 임진각 판문점견학안내소 집결 시간 엄수</li>
-                                    <li>💧 생수 소지 가능</li>
-                                    <li>🦯 거동 불편 시 지팡이 소지 허용</li>
+                    <div class="accordion-content px-4 md:px-5 pb-4 md:pb-5 text-gray-700">
+                         <div class="grid md:grid-cols-2 gap-3 md:gap-4">
+                             <div class="rounded-xl bg-green-50 border border-green-100 p-4">
+                                <h4 class="font-bold mb-3 text-green-700 flex items-center gap-2">✔️ 필수 및 허용 사항</h4>
+                                <ul class="space-y-2.5">
+                                    <li class="flex items-start gap-2"><span>👤</span><span>신분증 반드시 지참 (주민등록증, 운전면허증, 여권 등)</span></li>
+                                    <li class="flex items-start gap-2"><span>⏰</span><span>임진각 판문점견학안내소 집결 시간 엄수</span></li>
+                                    <li class="flex items-start gap-2"><span>💧</span><span>생수 소지 가능</span></li>
+                                    <li class="flex items-start gap-2"><span>🦯</span><span>거동 불편 시 지팡이 소지 허용</span></li>
                                 </ul>
                              </div>
-                             <div>
-                                <h4 class="font-bold mb-2 text-red-700">❌ 금지 사항</h4>
-                                <ul class="list-inside space-y-2">
-                                    <li>👕 민소매, 반바지, 짧은 치마, 샌들, 슬리퍼, 위장무늬 복장</li>
-                                    <li>🍺 견학 당일 음주</li>
-                                    <li>🎒 무기류, 음식물, 액션캠, 삼각대, 셀카봉 소지</li>
-                                    <li>📸 허가되지 않은 군사시설 및 지역 촬영</li>
-                                    <li>🚫 군부대 제한 구역 무단 출입</li>
+                             <div class="rounded-xl bg-red-50 border border-red-100 p-4">
+                                <h4 class="font-bold mb-3 text-red-700 flex items-center gap-2">❌ 금지 사항</h4>
+                                <ul class="space-y-2.5">
+                                    <li class="flex items-start gap-2"><span>👕</span><span>민소매, 반바지, 짧은 치마, 샌들, 슬리퍼, 위장무늬 복장</span></li>
+                                    <li class="flex items-start gap-2"><span>🍺</span><span>견학 당일 음주</span></li>
+                                    <li class="flex items-start gap-2"><span>🎒</span><span>무기류, 음식물, 액션캠, 삼각대, 셀카봉 소지</span></li>
+                                    <li class="flex items-start gap-2"><span>📸</span><span>허가되지 않은 군사시설 및 지역 촬영</span></li>
+                                    <li class="flex items-start gap-2"><span>🚫</span><span>군부대 제한 구역 무단 출입</span></li>
                                 </ul>
                              </div>
                          </div>
@@ -158,36 +199,41 @@
             </div>
         </section>
 
-        <section id="ai-qa-section" class="mb-8 md:mb-12 bg-blue-50 p-6 rounded-lg shadow-lg border border-blue-200">
-            <h2 class="text-2xl font-bold text-center mb-6 text-[#2c3e50]">✨ 판문점 AI 질문하기</h2>
-            <p class="text-center text-gray-700 mb-6 max-w-2xl mx-auto">판문점, DMZ, 또는 남북 관계 역사와 관련된 궁금한 점을 질문해주세요. 인공지능이 간결하게 답변해 드립니다.</p>
-            
-            <div class="max-w-xl mx-auto">
-                <div class="mb-4">
-                    <label for="ai-question-input" class="block text-gray-700 text-sm font-bold mb-2">질문 입력:</label>
-                    <textarea id="ai-question-input" rows="3" class="shadow appearance-none border rounded-lg w-full py-3 px-4 text-gray-700 leading-tight focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition duration-200" placeholder="예: 판문점은 왜 중요한가요?"></textarea>
-                </div>
-                <button id="ask-ai-button" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-6 rounded-lg w-full transition duration-200 shadow-md">
-                    ✨ 질문하기
-                </button>
-                <div id="ai-loading-indicator" class="hidden text-center mt-4 text-blue-600 font-semibold">
-                    답변을 생성 중입니다...
-                </div>
-                <div id="ai-answer-output" class="mt-6 p-4 bg-white rounded-lg shadow-inner border border-gray-200 min-h-[100px] text-gray-800 leading-relaxed">
-                    여기에 답변이 표시됩니다.
+        <section id="ai-qa-section" class="mb-12 md:mb-16 scroll-mt-6">
+            <div class="bg-white rounded-2xl shadow-lg border border-indigo-100 p-6 md:p-8 relative overflow-hidden">
+                <div class="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-indigo-500 via-blue-500 to-indigo-500"></div>
+                <h2 class="text-2xl md:text-3xl font-bold text-center mb-2 text-[#1c2b38]">✨ 판문점 AI 질문하기</h2>
+                <p class="text-center text-gray-600 mb-6 max-w-2xl mx-auto text-sm md:text-base">판문점, DMZ, 또는 남북 관계 역사와 관련된 궁금한 점을 질문해주세요. 인공지능이 간결하게 답변해 드립니다.</p>
+
+                <div class="max-w-xl mx-auto">
+                    <div class="mb-4">
+                        <label for="ai-question-input" class="block text-gray-700 text-sm font-bold mb-2">질문 입력:</label>
+                        <textarea id="ai-question-input" rows="3" class="shadow-sm appearance-none border border-gray-300 rounded-xl w-full py-3 px-4 text-gray-700 leading-tight focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition duration-200" placeholder="예: 판문점은 왜 중요한가요?"></textarea>
+                    </div>
+                    <button id="ask-ai-button" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3 px-6 rounded-xl w-full transition duration-200 shadow-md">
+                        ✨ 질문하기
+                    </button>
+                    <div id="ai-loading-indicator" class="hidden text-center mt-4 text-indigo-600 font-semibold">
+                        답변을 생성 중입니다...
+                    </div>
+                    <div id="ai-answer-output" class="mt-6 p-4 bg-gray-50 rounded-xl shadow-inner border border-gray-200 min-h-[100px] text-gray-800 leading-relaxed">
+                        여기에 답변이 표시됩니다.
+                    </div>
                 </div>
             </div>
         </section>
 
-        <footer id="contact" class="text-center pt-8 border-t border-gray-300">
-            <h2 class="text-2xl font-bold text-[#2c3e50] mb-4">가장 정확한 정보 확인</h2>
-            <p class="text-gray-600 mb-6 max-w-2xl mx-auto">견학 관련 정보는 매우 유동적입니다. 방문을 계획하기 전, 반드시 아래 공식 채널을 통해 최신 정보를 직접 확인하시기 바랍니다.</p>
-            <div class="inline-flex flex-col sm:flex-row gap-4">
-                 <a href="https://www.panmuntour.go.kr/index.do" target="_blank" class="bg-blue-600 text-white font-bold py-3 px-6 rounded-lg hover:bg-blue-700 transition shadow-md">
-                    판문점 견학지원센터 홈페이지
+        <footer id="contact" class="text-center pt-8 md:pt-10 border-t border-gray-300 scroll-mt-6">
+            <h2 class="text-2xl md:text-3xl font-bold text-[#1c2b38] mb-3">가장 정확한 정보 확인</h2>
+            <p class="text-gray-600 mb-8 max-w-2xl mx-auto text-sm md:text-base">견학 관련 정보는 매우 유동적입니다. 방문을 계획하기 전, 반드시 아래 공식 채널을 통해 최신 정보를 직접 확인하시기 바랍니다.</p>
+            <div class="grid sm:grid-cols-2 gap-4 max-w-xl mx-auto">
+                 <a href="https://www.panmuntour.go.kr/index.do" target="_blank" class="flex flex-col items-center justify-center gap-1 bg-indigo-600 text-white font-bold py-4 px-6 rounded-2xl hover:bg-indigo-700 transition shadow-md">
+                    <span class="text-sm md:text-base">판문점 견학지원센터</span>
+                    <span class="text-xs font-normal text-indigo-100">홈페이지 바로가기 →</span>
                 </a>
-                <div class="bg-gray-100 text-gray-800 font-bold py-3 px-6 rounded-lg border border-gray-300 shadow-md">
-                    콜센터: 1588-8889
+                <div class="flex flex-col items-center justify-center gap-1 bg-white text-gray-800 font-bold py-4 px-6 rounded-2xl border border-gray-200 shadow-sm">
+                    <span class="text-xs font-normal text-gray-500">콜센터</span>
+                    <span class="text-base md:text-lg">1588-8889</span>
                 </div>
             </div>
         </footer>
@@ -199,7 +245,27 @@
             const timelineButtons = document.querySelectorAll('.timeline-btn');
             const timelineContents = document.querySelectorAll('.timeline-item-content');
             let activeTimelineBtn = document.querySelector('[data-target="event-5"]');
-            
+
+            function setActiveButtonStyle(button) {
+                const dot = button.querySelector('.step-dot');
+                const label = button.querySelector('.step-label');
+                dot.classList.add('bg-indigo-600', 'border-indigo-600', 'text-white');
+                dot.classList.remove('border-gray-300', 'text-gray-500');
+                label.classList.add('text-indigo-700');
+                label.classList.remove('text-gray-600');
+                button.classList.add('border-indigo-300', 'shadow-md');
+            }
+
+            function clearButtonStyle(button) {
+                const dot = button.querySelector('.step-dot');
+                const label = button.querySelector('.step-label');
+                dot.classList.remove('bg-indigo-600', 'border-indigo-600', 'text-white');
+                dot.classList.add('border-gray-300', 'text-gray-500');
+                label.classList.remove('text-indigo-700');
+                label.classList.add('text-gray-600');
+                button.classList.remove('border-indigo-300', 'shadow-md');
+            }
+
             function showContent(targetId) {
                 timelineContents.forEach(content => {
                     content.classList.add('hidden');
@@ -213,26 +279,23 @@
             timelineButtons.forEach(button => {
                 button.addEventListener('click', () => {
                     const targetId = button.dataset.target;
-                    
+
                     if (activeTimelineBtn) {
-                         activeTimelineBtn.classList.remove('bg-blue-600', 'text-white');
-                         activeTimelineBtn.classList.add('bg-white');
+                         clearButtonStyle(activeTimelineBtn);
                     }
-                    
-                    button.classList.add('bg-blue-600', 'text-white');
-                    button.classList.remove('bg-white');
+
+                    setActiveButtonStyle(button);
                     activeTimelineBtn = button;
 
                     showContent(targetId);
                 });
             });
-            
+
             if (activeTimelineBtn) {
-                activeTimelineBtn.classList.add('bg-blue-600', 'text-white');
-                activeTimelineBtn.classList.remove('bg-white');
+                setActiveButtonStyle(activeTimelineBtn);
             }
             showContent('event-5');
-            
+
             const accordionButtons = document.querySelectorAll('.accordion-button');
             accordionButtons.forEach(button => {
                 button.addEventListener('click', () => {
@@ -261,7 +324,7 @@
                     const prompt = `판문점, DMZ, 또는 남북 관계 역사와 관련된 질문에 대해 간결하고 정확하게 답변해주세요. 답변은 200자 이내로 해주세요. 질문: ${userQuestion}`;
                     chatHistory.push({ role: "user", parts: [{ text: prompt }] });
                     const payload = { contents: chatHistory };
-                    const apiKey = ""; 
+                    const apiKey = "";
                     const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${apiKey}`;
 
                     const response = await fetch(apiUrl, {
