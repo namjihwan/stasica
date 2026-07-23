@@ -41,6 +41,61 @@
         .step-label {
             transition: color 0.25s ease-in-out;
         }
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(16px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes pulseRing {
+            0% { transform: scale(0.85); opacity: 0.55; }
+            70% { transform: scale(1.7); opacity: 0; }
+            100% { transform: scale(1.7); opacity: 0; }
+        }
+        .hero-fade {
+            opacity: 0;
+            transform: translateY(12px);
+            animation: fadeInUp 0.7s ease-out forwards;
+        }
+        .reveal {
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 0.6s ease-out, transform 0.6s ease-out;
+        }
+        .reveal.in-view {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        .content-fade-in {
+            animation: fadeInUp 0.35s ease-out;
+        }
+        .pulse-ring {
+            animation: pulseRing 2.4s ease-out infinite;
+        }
+        .timeline-btn, .nav-pill, #ask-ai-button, .cta-btn {
+            transition: transform 0.2s ease-out, background-color 0.2s ease-in-out, box-shadow 0.2s ease-in-out, border-color 0.2s ease-in-out;
+        }
+        .timeline-btn:hover, .cta-btn:hover {
+            transform: translateY(-2px);
+        }
+        .nav-pill:hover {
+            transform: translateY(-1px) scale(1.04);
+        }
+        #ask-ai-button:hover {
+            transform: translateY(-1px);
+        }
+        #ask-ai-button:active, .timeline-btn:active, .cta-btn:active {
+            transform: scale(0.97);
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .hero-fade, .reveal, .content-fade-in, .pulse-ring {
+                animation: none !important;
+                transition: none !important;
+                opacity: 1 !important;
+                transform: none !important;
+            }
+            .timeline-btn, .nav-pill, #ask-ai-button, .cta-btn {
+                transition: none !important;
+            }
+        }
         @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+KR:wght@400;500;700;800&display=swap');
     </style>
 </head>
@@ -49,26 +104,29 @@
     <header class="relative overflow-hidden bg-gradient-to-br from-[#1c2b38] via-[#16232e] to-[#0d1720] text-white">
         <div class="absolute inset-0 opacity-[0.06] bg-[radial-gradient(circle_at_20%_20%,#ffffff_0,transparent_45%),radial-gradient(circle_at_80%_60%,#ffffff_0,transparent_40%)]"></div>
         <div class="relative container mx-auto max-w-5xl px-4 sm:px-6 md:px-8 py-14 md:py-20 text-center">
-            <span class="inline-flex items-center gap-2 rounded-full bg-white/10 border border-white/15 px-4 py-1.5 text-xs md:text-sm font-medium tracking-wide text-slate-200 mb-5">
+            <span class="hero-fade inline-flex items-center gap-2 rounded-full bg-white/10 border border-white/15 px-4 py-1.5 text-xs md:text-sm font-medium tracking-wide text-slate-200 mb-5" style="animation-delay:0.05s">
                 DMZ · 공동경비구역(JSA)
             </span>
-            <h1 class="text-3xl md:text-5xl font-extrabold tracking-tight mb-3">판문점 견학 안내</h1>
-            <p class="text-sm md:text-lg text-slate-300 max-w-2xl mx-auto">가장 최신 정보를 바탕으로 한 판문점 견학 현황입니다.</p>
-            <nav class="mt-8 flex flex-wrap justify-center gap-2 md:gap-3">
-                <a href="#status" class="text-xs md:text-sm font-semibold px-3.5 py-2 rounded-full bg-white/5 hover:bg-white/15 border border-white/10 transition">현황</a>
-                <a href="#timeline-section" class="text-xs md:text-sm font-semibold px-3.5 py-2 rounded-full bg-white/5 hover:bg-white/15 border border-white/10 transition">경과</a>
-                <a href="#faq" class="text-xs md:text-sm font-semibold px-3.5 py-2 rounded-full bg-white/5 hover:bg-white/15 border border-white/10 transition">예상 규정</a>
-                <a href="#ai-qa-section" class="text-xs md:text-sm font-semibold px-3.5 py-2 rounded-full bg-white/5 hover:bg-white/15 border border-white/10 transition">AI 질문</a>
-                <a href="#contact" class="text-xs md:text-sm font-semibold px-3.5 py-2 rounded-full bg-white/5 hover:bg-white/15 border border-white/10 transition">문의</a>
+            <h1 class="hero-fade text-3xl md:text-5xl font-extrabold tracking-tight mb-3" style="animation-delay:0.15s">판문점 견학 안내</h1>
+            <p class="hero-fade text-sm md:text-lg text-slate-300 max-w-2xl mx-auto" style="animation-delay:0.25s">가장 최신 정보를 바탕으로 한 판문점 견학 현황입니다.</p>
+            <nav class="hero-fade mt-8 flex flex-wrap justify-center gap-2 md:gap-3" style="animation-delay:0.35s">
+                <a href="#status" class="nav-pill text-xs md:text-sm font-semibold px-3.5 py-2 rounded-full bg-white/5 hover:bg-white/15 border border-white/10">현황</a>
+                <a href="#timeline-section" class="nav-pill text-xs md:text-sm font-semibold px-3.5 py-2 rounded-full bg-white/5 hover:bg-white/15 border border-white/10">경과</a>
+                <a href="#faq" class="nav-pill text-xs md:text-sm font-semibold px-3.5 py-2 rounded-full bg-white/5 hover:bg-white/15 border border-white/10">예상 규정</a>
+                <a href="#ai-qa-section" class="nav-pill text-xs md:text-sm font-semibold px-3.5 py-2 rounded-full bg-white/5 hover:bg-white/15 border border-white/10">AI 질문</a>
+                <a href="#contact" class="nav-pill text-xs md:text-sm font-semibold px-3.5 py-2 rounded-full bg-white/5 hover:bg-white/15 border border-white/10">문의</a>
             </nav>
         </div>
     </header>
 
     <div class="container mx-auto max-w-5xl px-4 sm:px-6 md:px-8 -mt-8 md:-mt-10 pb-16 md:pb-20">
 
-        <section id="status" class="mb-12 md:mb-16 scroll-mt-6">
+        <section id="status" class="reveal mb-12 md:mb-16 scroll-mt-6">
             <div class="flex items-start gap-4 md:gap-5 bg-gradient-to-r from-red-700 to-red-600 text-white rounded-2xl p-6 md:p-8 shadow-xl shadow-red-900/20 ring-1 ring-red-800/40">
-                <div class="shrink-0 w-11 h-11 md:w-12 md:h-12 rounded-full bg-white/15 flex items-center justify-center text-2xl">⚠️</div>
+                <div class="relative shrink-0 w-11 h-11 md:w-12 md:h-12">
+                    <span class="pulse-ring absolute inset-0 rounded-full bg-white/50"></span>
+                    <div class="relative w-11 h-11 md:w-12 md:h-12 rounded-full bg-white/15 flex items-center justify-center text-2xl">⚠️</div>
+                </div>
                 <div>
                     <h2 class="text-xl md:text-3xl font-bold mb-2">일반 견학 잠정 중단</h2>
                     <p class="text-sm md:text-lg text-red-50/95 leading-relaxed">2023년 7월 18일 미군 병사 월북 사건 이후, 방문객의 안전을 고려하여 판문점 일반 견학이 무기한 중단되었습니다. 재개 시 별도 공지 예정입니다.</p>
@@ -76,7 +134,7 @@
             </div>
         </section>
 
-        <section id="timeline-section" class="mb-12 md:mb-16 scroll-mt-6">
+        <section id="timeline-section" class="reveal mb-12 md:mb-16 scroll-mt-6">
             <div class="text-center mb-8">
                 <h2 class="text-2xl md:text-3xl font-bold text-[#1c2b38] mb-2">견학 중단 이후 주요 경과</h2>
                 <p class="text-sm md:text-base text-gray-500">각 시점을 눌러 자세한 내용을 확인하세요.</p>
@@ -129,7 +187,7 @@
             </div>
         </section>
 
-        <section id="faq" class="mb-12 md:mb-16 scroll-mt-6">
+        <section id="faq" class="reveal mb-12 md:mb-16 scroll-mt-6">
             <div class="text-center mb-8">
                 <h2 class="text-2xl md:text-3xl font-bold text-[#1c2b38] mb-2">참고: 견학 재개 시 예상 규정</h2>
                 <p class="text-sm md:text-base text-gray-500 max-w-2xl mx-auto">아래 내용은 과거 규정을 바탕으로 한 정보이며, 실제 견학이 재개될 경우 변경될 수 있습니다. 반드시 공식 발표를 확인하시기 바랍니다.</p>
@@ -137,7 +195,7 @@
 
             <div class="space-y-3 md:space-y-4 max-w-3xl mx-auto">
                 <div class="bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden">
-                    <button class="accordion-button w-full flex justify-between items-center gap-3 text-left p-4 md:p-5 font-semibold text-base md:text-lg text-gray-800 hover:bg-gray-50 transition">
+                    <button class="accordion-button w-full flex justify-between items-center gap-3 text-left p-4 md:p-5 font-semibold text-base md:text-lg text-gray-800 hover:bg-gray-50 transition-colors">
                         <span class="flex items-center gap-3"><span class="text-xl">👤</span>신청 대상</span>
                         <span class="accordion-chevron text-indigo-600 text-lg">▾</span>
                     </button>
@@ -199,7 +257,7 @@
             </div>
         </section>
 
-        <section id="ai-qa-section" class="mb-12 md:mb-16 scroll-mt-6">
+        <section id="ai-qa-section" class="reveal mb-12 md:mb-16 scroll-mt-6">
             <div class="bg-white rounded-2xl shadow-lg border border-indigo-100 p-6 md:p-8 relative overflow-hidden">
                 <div class="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-indigo-500 via-blue-500 to-indigo-500"></div>
                 <h2 class="text-2xl md:text-3xl font-bold text-center mb-2 text-[#1c2b38]">✨ 판문점 AI 질문하기</h2>
@@ -210,10 +268,11 @@
                         <label for="ai-question-input" class="block text-gray-700 text-sm font-bold mb-2">질문 입력:</label>
                         <textarea id="ai-question-input" rows="3" class="shadow-sm appearance-none border border-gray-300 rounded-xl w-full py-3 px-4 text-gray-700 leading-tight focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition duration-200" placeholder="예: 판문점은 왜 중요한가요?"></textarea>
                     </div>
-                    <button id="ask-ai-button" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3 px-6 rounded-xl w-full transition duration-200 shadow-md">
+                    <button id="ask-ai-button" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3 px-6 rounded-xl w-full shadow-md">
                         ✨ 질문하기
                     </button>
-                    <div id="ai-loading-indicator" class="hidden text-center mt-4 text-indigo-600 font-semibold">
+                    <div id="ai-loading-indicator" class="hidden flex items-center justify-center gap-2 mt-4 text-indigo-600 font-semibold">
+                        <span class="w-4 h-4 border-2 border-indigo-600 border-t-transparent rounded-full animate-spin"></span>
                         답변을 생성 중입니다...
                     </div>
                     <div id="ai-answer-output" class="mt-6 p-4 bg-gray-50 rounded-xl shadow-inner border border-gray-200 min-h-[100px] text-gray-800 leading-relaxed">
@@ -223,11 +282,11 @@
             </div>
         </section>
 
-        <footer id="contact" class="text-center pt-8 md:pt-10 border-t border-gray-300 scroll-mt-6">
+        <footer id="contact" class="reveal text-center pt-8 md:pt-10 border-t border-gray-300 scroll-mt-6">
             <h2 class="text-2xl md:text-3xl font-bold text-[#1c2b38] mb-3">가장 정확한 정보 확인</h2>
             <p class="text-gray-600 mb-8 max-w-2xl mx-auto text-sm md:text-base">견학 관련 정보는 매우 유동적입니다. 방문을 계획하기 전, 반드시 아래 공식 채널을 통해 최신 정보를 직접 확인하시기 바랍니다.</p>
             <div class="grid sm:grid-cols-2 gap-4 max-w-xl mx-auto">
-                 <a href="https://www.panmuntour.go.kr/index.do" target="_blank" class="flex flex-col items-center justify-center gap-1 bg-indigo-600 text-white font-bold py-4 px-6 rounded-2xl hover:bg-indigo-700 transition shadow-md">
+                 <a href="https://www.panmuntour.go.kr/index.do" target="_blank" class="cta-btn flex flex-col items-center justify-center gap-1 bg-indigo-600 text-white font-bold py-4 px-6 rounded-2xl hover:bg-indigo-700 shadow-md">
                     <span class="text-sm md:text-base">판문점 견학지원센터</span>
                     <span class="text-xs font-normal text-indigo-100">홈페이지 바로가기 →</span>
                 </a>
@@ -273,6 +332,9 @@
                 const targetContent = document.getElementById(targetId);
                 if (targetContent) {
                     targetContent.classList.remove('hidden');
+                    targetContent.classList.remove('content-fade-in');
+                    void targetContent.offsetWidth; // restart the fade-in animation
+                    targetContent.classList.add('content-fade-in');
                 }
             }
 
@@ -303,6 +365,22 @@
                 });
             });
 
+            // Scroll-reveal for major sections
+            const revealEls = document.querySelectorAll('.reveal');
+            if ('IntersectionObserver' in window) {
+                const revealObserver = new IntersectionObserver((entries, observer) => {
+                    entries.forEach(entry => {
+                        if (entry.isIntersecting) {
+                            entry.target.classList.add('in-view');
+                            observer.unobserve(entry.target);
+                        }
+                    });
+                }, { threshold: 0.12 });
+                revealEls.forEach(el => revealObserver.observe(el));
+            } else {
+                revealEls.forEach(el => el.classList.add('in-view'));
+            }
+
             // Gemini API Integration
             const askAiButton = document.getElementById('ask-ai-button');
             const aiQuestionInput = document.getElementById('ai-question-input');
@@ -317,6 +395,7 @@
                 }
 
                 aiAnswerOutput.textContent = ''; // Clear previous answer
+                aiAnswerOutput.classList.remove('content-fade-in');
                 aiLoadingIndicator.classList.remove('hidden'); // Show loading indicator
 
                 try {
@@ -349,6 +428,7 @@
                     console.error('Error calling Gemini API:', error);
                 } finally {
                     aiLoadingIndicator.classList.add('hidden'); // Hide loading indicator
+                    aiAnswerOutput.classList.add('content-fade-in');
                 }
             });
         });
