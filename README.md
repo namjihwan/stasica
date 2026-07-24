@@ -79,6 +79,38 @@ Track types and material categories this library doesn't model yet
 (stickers, effects, transitions, ...) are preserved verbatim when loading
 and saving, so editing one part of a real draft won't drop the rest.
 
+## Claude → script → CapCut workflow
+
+This automates step 2 of the "Claude writes the script, CapCut edits the
+video" workflow: pasting the script into CapCut's text tool. Give
+`script_to_draft` a plain-text script (one line/sentence per caption) and
+it lays each line out as its own text segment, timed sequentially by an
+estimated reading pace:
+
+```python
+from pycapcut import script_to_draft
+
+draft = script_to_draft(claude_generated_script, name="ai_history_ep1")
+draft.save("draft_content.json")
+```
+
+Or from the command line:
+
+```bash
+pycapcut script-to-draft script.txt -o draft_content.json --chars-per-second 12
+```
+
+Open the resulting `draft_content.json` in CapCut and continue the rest of
+the workflow by hand, same as before:
+
+1. **Claude** — research + write the script. *(done — this is the input to `script_to_draft`)*
+2. ~~**CapCut** — paste the script into `[텍스트] → [기본 텍스트]`~~ *(done — `script_to_draft` fills in the text segments directly)*
+3. **CapCut** — select the text, run `[텍스트 음성 변환]` (Text to Speech) to generate the narration audio
+4. **CapCut** — run `[텍스트] → [자동 자막]` to sync captions to the generated voice, then drop in matching footage/images per line
+
+Steps 3–4 need CapCut's own TTS/caption engines and aren't reproducible by
+writing JSON alone, so they stay manual.
+
 ## Data model
 
 - `Draft` — top-level project: name, canvas size, fps, tracks, materials.
