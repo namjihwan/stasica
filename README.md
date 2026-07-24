@@ -97,8 +97,30 @@ draft.save("draft_content.json")
 Or from the command line:
 
 ```bash
-pycapcut script-to-draft script.txt -o draft_content.json --chars-per-second 12
+pycapcut script-to-draft script.txt -o draft_content.json --lang ja
 ```
+
+### Subtitle language / reading pace
+
+Segment duration is estimated from line length divided by a reading-pace
+constant (`chars_per_second`), so it needs to match the target subtitle
+language — Japanese/Chinese read slower per character than Korean or
+Latin scripts. Pass `lang` to pick a built-in default instead of tuning
+`chars_per_second` by hand:
+
+```python
+draft = script_to_draft(japanese_script, lang="ja")   # ~6 chars/sec
+draft = script_to_draft(korean_script, lang="ko")      # ~12 chars/sec (also the fallback default)
+```
+
+```bash
+pycapcut script-to-draft script.txt -o draft_content.json --lang ja
+```
+
+`LANGUAGE_PACE_DEFAULTS` currently covers `ko`, `ja`, `zh`, `en`; an
+unrecognized or omitted `lang` falls back to the Korean-like default
+(12 chars/sec). An explicit `--chars-per-second`/`--min-duration` (or the
+matching keyword args) always overrides the language default.
 
 Open the resulting `draft_content.json` in CapCut and continue the rest of
 the workflow by hand, same as before:

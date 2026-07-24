@@ -1,4 +1,4 @@
-from pycapcut.workflow import script_to_draft
+from pycapcut.workflow import LANGUAGE_PACE_DEFAULTS, script_to_draft
 
 
 def test_one_segment_per_non_blank_line():
@@ -33,3 +33,28 @@ def test_blank_script_produces_no_segments():
     track = draft.get_track("script")
     assert track.segments == []
     assert draft.duration == 0
+
+
+def test_lang_applies_language_pace_default():
+    line = "あ" * 12  # 12 chars
+    draft = script_to_draft(line, lang="ja", gap=0)
+    ja_cps = LANGUAGE_PACE_DEFAULTS["ja"]["chars_per_second"]
+    expected_duration = round(max(12 / ja_cps, LANGUAGE_PACE_DEFAULTS["ja"]["min_duration"]) * 1_000_000)
+    track = draft.get_track("script")
+    assert track.segments[0].target_timerange.duration == expected_duration
+
+
+def test_explicit_chars_per_second_overrides_lang_default():
+    line = "a" * 20
+    draft = script_to_draft(line, lang="ja", chars_per_second=20, min_duration=0, gap=0)
+    track = draft.get_track("script")
+    assert track.segments[0].target_timerange.duration == 1_000_000  # 20 chars / 20 cps
+
+
+def test_unknown_lang_falls_back_to_default_pace():
+    default_draft = script_to_draft("hello world", gap=0)
+    unknown_lang_draft = script_to_draft("hello world", lang="xx", gap=0)
+    assert (
+        default_draft.get_track("script").segments[0].target_timerange.duration
+        == unknown_lang_draft.get_track("script").segments[0].target_timerange.duration
+    )

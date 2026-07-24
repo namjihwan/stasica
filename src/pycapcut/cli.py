@@ -23,8 +23,17 @@ def main(argv=None) -> int:
     script_parser.add_argument("--width", type=int, default=1080)
     script_parser.add_argument("--height", type=int, default=1920)
     script_parser.add_argument("--fps", type=int, default=30)
-    script_parser.add_argument("--chars-per-second", type=float, default=12.0)
-    script_parser.add_argument("--min-duration", type=float, default=1.2)
+    script_parser.add_argument(
+        "--lang",
+        default=None,
+        help="Subtitle language (ko, ja, zh, en, ...) — picks a reading-pace default; see LANGUAGE_PACE_DEFAULTS",
+    )
+    script_parser.add_argument(
+        "--chars-per-second", type=float, default=None, help="Overrides the --lang pace default"
+    )
+    script_parser.add_argument(
+        "--min-duration", type=float, default=None, help="Overrides the --lang pace default"
+    )
     script_parser.add_argument("--gap", type=float, default=0.3)
     script_parser.add_argument("--font-size", type=float, default=8.0)
     script_parser.add_argument("--text-color", default="#FFFFFF")
@@ -39,6 +48,7 @@ def main(argv=None) -> int:
             width=args.width,
             height=args.height,
             fps=args.fps,
+            lang=args.lang,
             chars_per_second=args.chars_per_second,
             min_duration=args.min_duration,
             gap=args.gap,
